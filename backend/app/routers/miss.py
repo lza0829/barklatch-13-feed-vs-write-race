@@ -1,7 +1,7 @@
 from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from app.db import db
+from app.db import db_immediate, db_snapshot
 from app.services.common import emit, now_iso, row_to_dict, rows_to_list
 
 router = APIRouter(tags=["漏喂台账"])
@@ -14,7 +14,7 @@ class CloseIn(BaseModel):
 
 @router.get("/漏喂")
 def list_miss(board_id: int | None = None):
-    with db() as conn:
+    with db_snapshot() as conn:
         if board_id is None:
             rows = conn.execute("SELECT * FROM miss_ledgers ORDER BY id DESC LIMIT 80").fetchall()
         else:
@@ -27,7 +27,7 @@ def list_miss(board_id: int | None = None):
 
 @router.post("/漏喂/关闭")
 def close_miss(body: CloseIn):
-    with db() as conn:
+    with db_immediate() as conn:
         row = conn.execute("SELECT * FROM miss_ledgers WHERE id=?", (body.ledger_id,)).fetchone()
         if not row:
             raise HTTPException(404, "台账不存在")
@@ -38,5 +38,5 @@ def close_miss(body: CloseIn):
             "UPDATE miss_ledgers SET status='已补', closed_at=?, detail=? WHERE id=?",
             (now, f"{row['detail']} | {body.note}", body.ledger_id),
         )
-        emit(conn, "漏喂关闭", f"台账#{body.ledger_id}", str(body.ledger_id))
+        emit(conn, "漏喂关闭", f"台账#{body.ledger_id}", str(body.ledger_id), row["board_id"])
         return row_to_dict(conn.execute("SELECT * FROM miss_ledgers WHERE id=?", (body.ledger_id,)).fetchone())

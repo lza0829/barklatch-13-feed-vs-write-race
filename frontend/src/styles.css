@@ -159,8 +159,37 @@ th { color: var(--muted); font-weight: 600; }
 }
 .tag.open { background: #243018; color: var(--ok); }
 .tag.tripped { background: #3a1c16; color: #f0a090; }
+.tag.pending { background: #33280f; color: var(--amber); }
 .err { color: #f0a090; margin: 8px 0; }
 .ok { color: var(--ok); margin: 8px 0; }
+.muted { color: var(--muted); font-size: 13px; }
+.warn {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #6b4a18;
+  background: #2b2110;
+  color: #e8c98a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+.stat {
+  min-width: 110px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #1a1512;
+}
+.stat-n { font-family: var(--mono); font-size: 26px; color: var(--amber); line-height: 1; }
+.stat-n.dim { color: var(--muted); }
+.stat-l { margin-top: 6px; font-size: 12px; color: var(--muted); }
 
 .tick-strip {
   display: flex;

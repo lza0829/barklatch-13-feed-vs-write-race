@@ -14,8 +14,8 @@ def rows_to_list(rows) -> list[dict]:
     return [dict(r) for r in rows]
 
 
-def emit(conn, kind: str, detail: str, ref: str | None = None) -> None:
+def emit(conn, kind: str, detail: str, ref: str | None = None, board_id: int | None = None) -> None:
     conn.execute(
-        "INSERT INTO events(kind, ref, detail, at) VALUES (?, ?, ?, ?)",
-        (kind, ref, detail, now_iso()),
+        "INSERT INTO events(kind, ref, detail, at, board_id) VALUES (?, ?, ?, ?, ?)",
+        (kind, ref, detail, now_iso(), board_id),
     )

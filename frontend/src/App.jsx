@@ -8,6 +8,8 @@ import Writes from "./pages/Writes";
 import Miss from "./pages/Miss";
 import Align from "./pages/Align";
 import Rules from "./pages/Rules";
+import Collisions from "./pages/Collisions";
+import Ledgers from "./pages/Ledgers";
 
 const links = [
   ["/", "板卡册"],
@@ -15,6 +17,8 @@ const links = [
   ["/latch", "复位闩"],
   ["/windows", "复位窗"],
   ["/writes", "业务写口"],
+  ["/collisions", "碰撞桶"],
+  ["/ledgers", "未落拍账"],
   ["/miss", "漏喂台账"],
   ["/align", "对读屏"],
   ["/rules", "板规"],
@@ -44,6 +48,8 @@ export default function App() {
           <Route path="/latch" element={<Latch />} />
           <Route path="/windows" element={<Windows />} />
           <Route path="/writes" element={<Writes />} />
+          <Route path="/collisions" element={<Collisions />} />
+          <Route path="/ledgers" element={<Ledgers />} />
           <Route path="/miss" element={<Miss />} />
           <Route path="/align" element={<Align />} />
           <Route path="/rules" element={<Rules />} />

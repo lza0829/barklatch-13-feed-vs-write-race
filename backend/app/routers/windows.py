@@ -1,6 +1,6 @@
 from __future__ import annotations
 from fastapi import APIRouter
-from app.db import db
+from app.db import db_snapshot
 from app.services.common import rows_to_list
 
 router = APIRouter(tags=["复位窗"])
@@ -8,7 +8,7 @@ router = APIRouter(tags=["复位窗"])
 
 @router.get("/复位窗")
 def list_windows(board_id: int | None = None):
-    with db() as conn:
+    with db_snapshot() as conn:
         if board_id is None:
             rows = conn.execute("SELECT * FROM reset_windows ORDER BY id DESC LIMIT 80").fetchall()
         else:

@@ -1,11 +1,17 @@
 from __future__ import annotations
 from app.db import db, init_schema
+from app.services import feedwrite as fw
 from app.services.common import emit, now_iso
 
 
 def seed_if_empty() -> None:
     with db() as conn:
         init_schema(conn)
+        # 板规兜底：即使旧库无此键，也落一条显式默认，喂写交错处不再征求选型。
+        conn.execute(
+            "INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING",
+            (fw.POLICY_KEY, fw.DEFAULT_POLICY),
+        )
         n = conn.execute("SELECT COUNT(*) AS c FROM boards").fetchone()["c"]
         if n:
             return
@@ -26,7 +32,11 @@ def seed_if_empty() -> None:
                 (bid, 1, now, "种子"),
             )
         conn.execute(
-            "INSERT INTO settings(key, value) VALUES (?, ?), (?, ?), (?, ?)",
-            ("default_timeout_sec", "8", "reset_window_sec", "20", "miss_auto_open", "1"),
+            "INSERT INTO settings(key, value) VALUES (?, ?), (?, ?)",
+            ("default_timeout_sec", "8", "reset_window_sec", "20"),
+        )
+        conn.execute(
+            "INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING",
+            ("miss_auto_open", "1"),
         )
         emit(conn, "种子", "三块板已登记，节拍世代=1，闩态=开闩")

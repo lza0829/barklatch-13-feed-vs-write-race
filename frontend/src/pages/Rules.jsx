@@ -6,13 +6,17 @@ export default function Rules() {
   const [events, setEvents] = useState([]);
   const [key, setKey] = useState("reset_window_sec");
   const [value, setValue] = useState("20");
+  const [policy, setPolicy] = useState("挡写");
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
 
   const load = async () => {
     setErr("");
     try {
-      setRows(await api.settings());
+      const s = await api.settings();
+      setRows(s);
+      const p = s.find((r) => r.key === "feed_write_policy");
+      if (p) setPolicy(p.value);
       setEvents(await api.events());
     } catch (e) {
       setErr(String(e.message || e));
@@ -35,10 +39,44 @@ export default function Rules() {
     }
   };
 
+  const savePolicy = async (arm) => {
+    setErr("");
+    setMsg("");
+    try {
+      await api.setSetting({ key: "feed_write_policy", value: arm });
+      setPolicy(arm);
+      setMsg(`喂写臂已定为「${arm}」，喂写交错处不再逐次征求`);
+      await load();
+    } catch (e) {
+      setErr(String(e.message || e));
+    }
+  };
+
   return (
     <div className="page">
       <h1>板规</h1>
       <p className="sub">默认超时、复位窗长、漏喂是否自动开立。旁读最近事件。</p>
+      <div className="panel">
+        <h3>喂写抢点臂</h3>
+        <p className="muted">
+          全站只贯彻一种。选定后喂写交错处不再征求选型；「挡写」与「挂账」的结论须分开验。
+        </p>
+        <div className="row">
+          <button
+            className={policy === "挡写" ? "" : "ghost"}
+            onClick={() => savePolicy("挡写")}
+          >
+            挡写（喂未收口则写整笔失败）
+          </button>
+          <button
+            className={policy === "挂账" ? "" : "ghost"}
+            onClick={() => savePolicy("挂账")}
+          >
+            挂账（写先落并挂未落拍账）
+          </button>
+          <span className="tag">当前 · {policy}</span>
+        </div>
+      </div>
       <div className="panel">
         <div className="row">
           <input value={key} onChange={(e) => setKey(e.target.value)} />
